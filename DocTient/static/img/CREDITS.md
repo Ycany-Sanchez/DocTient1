@@ -1,0 +1,1 @@
+- `register-clinic.jpg`: nenad53 / CC BY 2.0 / Openverse (https://live.staticflickr.com/65535/54596579226_65d48c656e_b.jpg)
