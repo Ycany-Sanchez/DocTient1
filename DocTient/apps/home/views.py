@@ -544,7 +544,7 @@ def home_view(request):
                     recorded_at=timezone.now(),
                 )
                 messages.success(request, f"Recorded vital signs for {target_patient.full_name}.")
-                return redirect(f"/home/?patient_id={target_patient.id}")
+                return redirect(f"/?patient_id={target_patient.id}")
 
         # Doctor prescribes new medication
         if action == "prescribe_medication":
@@ -565,7 +565,7 @@ def home_view(request):
                     reminder_active=True,
                 )
                 messages.success(request, f"Prescribed {med_name} to {target_patient.full_name}.")
-                return redirect(f"/home/?patient_id={target_patient.id}")
+                return redirect(f"/?patient_id={target_patient.id}")
 
         # Doctor updates dosage / frequency / scheduled time of an existing medication
         if action == "edit_medication":
@@ -579,7 +579,7 @@ def home_view(request):
                     med.scheduled_time = _safe_time(request.POST.get("scheduled_time"))
                 med.save()
                 messages.success(request, f"Updated {med.medication} prescription.")
-            return redirect(f"/home/?patient_id={target_id}" if target_id else "home:home")
+            return redirect(f"/?patient_id={target_id}" if target_id else "home:home")
 
         # Doctor updates clinical notes and recommendations
         if action == "update_clinical_note":
@@ -600,7 +600,7 @@ def home_view(request):
                         recommendations=recom,
                     )
                 messages.success(request, f"Clinical observations updated for {target_patient.full_name}.")
-                return redirect(f"/home/?patient_id={target_patient.id}")
+                return redirect(f"/?patient_id={target_patient.id}")
 
         # Doctor toggles medication status (Active vs Discontinued) — supports zero-refresh AJAX
         if action == "toggle_med_status":
@@ -625,7 +625,7 @@ def home_view(request):
 
             if updated:
                 messages.success(request, f"Updated {med.medication} status to {med.status.title()}.")
-            return redirect(f"/home/?patient_id={target_id}" if target_id else "home:home")
+            return redirect(f"/?patient_id={target_id}" if target_id else "home:home")
 
     query = (request.GET.get("q") or "").strip()
     selected_id = request.GET.get("patient_id")

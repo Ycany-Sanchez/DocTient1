@@ -253,3 +253,17 @@ class DocTientDashboardTests(TestCase):
             ).exists()
         )
 
+    def test_doctor_post_actions_redirect_to_root_not_404(self):
+        self.client.login(username="test_doctor", password="Password123!")
+        resp = self.client.post(reverse("home:home"), {
+            "action": "record_patient_vitals",
+            "patient_id": str(self.patient_profile.id),
+            "systolic": "120",
+            "diastolic": "78",
+            "heart_rate": "72",
+            "oxygen_saturation": "98",
+        }, follow=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.redirect_chain[-1][0], f"/?patient_id={self.patient_profile.id}")
+
+
