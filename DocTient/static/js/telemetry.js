@@ -528,6 +528,42 @@
     });
   }
 
+  function initFormSubmitGuard() {
+    document.addEventListener('submit', (e) => {
+      if (e.defaultPrevented) return;
+      const form = e.target;
+      if (!form || form.tagName !== 'FORM') return;
+      if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
+
+      if (form.dataset.submitting === 'true') {
+        e.preventDefault();
+        return;
+      }
+      form.dataset.submitting = 'true';
+
+      const submitBtn =
+        (e.submitter && e.submitter.tagName === 'BUTTON' ? e.submitter : null) ||
+        form.querySelector('button[type="submit"], button:not([type])');
+      if (submitBtn) {
+        submitBtn.dataset.originalHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+      }
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      document.querySelectorAll('form[data-submitting="true"]').forEach((form) => {
+        delete form.dataset.submitting;
+        form.querySelectorAll('button[disabled]').forEach((btn) => {
+          btn.disabled = false;
+          if (btn.dataset.originalHtml) {
+            btn.innerHTML = btn.dataset.originalHtml;
+          }
+        });
+      });
+    });
+  }
+
   // Hydrate bar geometry immediately before first paint (script loads at end of <body>)
   initDynamicBars();
 
@@ -541,5 +577,6 @@
     initVitalDrawer();
     initDarkModePreview();
     initRolePicker();
+    initFormSubmitGuard();
   });
 })();
