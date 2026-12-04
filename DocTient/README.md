@@ -1,78 +1,75 @@
-# DocTient — Clinical Telehealth & Biometric Telemetry Platform
+# DocTient
 
-DocTient is a role-isolated telehealth web application built with **Python Django 6.1** and **Supabase PostgreSQL**. It supports patient self-monitoring, physician cohort oversight, medication adherence tracking, clinical reporting, and doctor–patient messaging.
+A Django web app for tracking patient vitals, medications, and doctor-patient check-ins, backed by PostgreSQL on Supabase.
 
-## Architecture (Vertical Slicing)
+Built for my final project.
 
-```text
-DocTient/
-├── config/                 # Project settings, root URLs, WSGI/ASGI
-├── apps/
-│   ├── clinic/             # Core ERD models + management commands
-│   ├── login/              # Authentication views & landing UI
-│   ├── register/           # Role-based account registration (patient / doctor)
-│   ├── home/               # Role-isolated Patient & Doctor Dashboards
-│   ├── reports/            # Clinical analytics, risk stratification, CSV export
-│   ├── messaging/          # Cross-role doctor <-> patient inbox & threads
-│   ├── user_profile/       # Patient demographics/biometrics & doctor credentials
-│   └── user_settings/      # Theme (dark mode) & notification preferences
-├── templates/              # Framed Sheet clinical shell & page templates
-├── static/                 # CSS design system, canvas charting, telemetry JS
-└── supabase_schema.sql     # PostgreSQL physical ERD reference DDL
-```
+## What it does
 
-## Database Schema (Supabase PostgreSQL)
+**Patients**
+- Log blood pressure, heart rate, SpO2, temperature, and weight
+- View vital history charts and danger/warning thresholds
+- Check active prescriptions and mark daily doses as taken
+- Message doctors and view doctor notes/recommendations
+- Update profile details (DOB, height, weight, contact info) and toggle dark mode or email alerts
 
-Core tables managed in `apps/clinic/models.py` alongside Django `auth_user`:
+**Doctors**
+- Add or remove patients from their roster and search the patient list
+- Open a patient's chart to view vitals, prescribe or edit medications, and leave notes
+- View cohort reports (risk triage, medication adherence, min-max spreads) and export to CSV
+- Message patients directly and set availability status
 
-- `patient_profiles` (1:1 with `auth_user`)
-- `doctor_profiles` (1:1 with `auth_user`)
-- `vital_signs` (1:M from `patient_profiles`)
-- `medications` (M:1 to `patient_profiles` and `doctor_profiles`)
-- `medication_logs` (1:M from `medications`)
-- `doctor_patient_connections` (M:M link with clinical observations & care plans)
-- `doctor_notes` (1:M from `doctor_profiles`)
-- `messages` (1:M sender/recipient on `auth_user`)
+## Stack
 
-## Local Setup
+- Python / Django 6.1
+- PostgreSQL (Supabase)
+- Plain HTML, CSS, and vanilla JavaScript (no frontend framework)
 
-1. **Create and activate a virtual environment** (from `DocTient1/`):
+## Project layout
 
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r DocTient/requirements.txt
-   ```
+- `config/` - settings, URLs, WSGI/ASGI
+- `apps/clinic/` - database models (`PatientProfile`, `DoctorProfile`, `VitalSign`, `Medication`, `MedicationLog`, `DoctorNote`, `DoctorPatientConnection`, `Message`) and management commands
+- `apps/home/` - patient and doctor dashboards
+- `apps/reports/` - reports, triage board, and CSV export
+- `apps/messaging/` - doctor-patient messaging
+- `apps/login/`, `register/`, `user_profile/`, `user_settings/` - auth, profiles, and preferences
+- `templates/` and `static/` - templates, CSS, and JS
 
-2. **Configure environment variables** (`DocTient/.env`):
+## Running locally
 
-   ```bash
-   cp DocTient/.env.example DocTient/.env
-   # Set DATABASE_URL to your Supabase PostgreSQL pooler connection string
-   ```
-
-3. **Run migrations and seed demo data**:
-
-   ```bash
-   cd DocTient
-   python manage.py migrate
-   python manage.py seed_doctient_data
-   ```
-
-4. **Start the development server**:
-
-   ```bash
-   python manage.py runserver
-   ```
-
-   Open `http://127.0.0.1:8000/login/`.
-
-## Useful Commands
+1. Set up a virtual environment and install dependencies:
 
 ```bash
-# Run full test suite (uses isolated in-memory SQLite when DATABASE_URL is unset)
-DATABASE_URL="" python manage.py test -v 2
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-# Print live SQL JOIN and SUBQUERY diagnostics against Supabase
-python manage.py verify_sql_activity
+2. Create `.env` from `.env.example` and add your Supabase `DATABASE_URL`:
+
+```bash
+cp .env.example .env
+```
+
+3. Run migrations and load the sample data:
+
+```bash
+python manage.py migrate
+python manage.py seed_doctient_data
+```
+
+4. Start the server:
+
+```bash
+python manage.py runserver
+```
+
+Then open `http://127.0.0.1:8000/login/` and register a patient or doctor account.
+
+## Tests
+
+To run the test suite locally without touching Supabase (falls back to SQLite):
+
+```bash
+DATABASE_URL="" python manage.py test
 ```
